@@ -11,7 +11,7 @@ from prompts import SYSTEM_PROMPT
 from web_search_tool import web_search
 
 console = Console()
-MAX_HISTORY = 20  # messages kept between turns, so follow-ups like "now double it" refer to the last answer
+MAX_HISTORY = 20  # messages kept between turns, so follow-ups like "and who came second?" refer to the last answer
 
 # LaTeX that models sometimes emit, mapped to plain symbols a terminal can show.
 LATEX_SYMBOLS = {
@@ -61,7 +61,7 @@ def clean_answer(text: str) -> str:
     for latex, symbol in LATEX_SYMBOLS.items():
         text = text.replace(latex, symbol)
     text = re.sub(r"\\[()\[\]]", "", text)        # \( \) \[ \] maths delimiters
-    text = re.sub(r"\$\$?([^$\n]+?)\$\$?", r"\1", text)  # $...$ and $$...$$
+    # No $...$ rule here: web answers often contain prices like "$5 and $10", which it would strip.
     return text.replace("{", "").replace("}", "").strip()
 
 
@@ -81,13 +81,13 @@ def friendly_error(e: Exception) -> str:
 
 def main():
 
-    agent = create_currency_covertor_agent()
-    history = []  # earlier questions and answers, so "and in euros?" works
+    agent = create_web_search_agent()
+    history = []  # earlier questions and answers, so follow-ups like "and who came second?" work
 
     console.print(Panel(
-        Text.assemble(("Web Search AI AGENT\n", "bold cyan"),
+        Text.assemble(("WEB SEARCH AI AGENT\n", "bold cyan"),
                       (f"Model: {describe()}\n", "dim"),
-                      ("Who won the most recent F1 race?\n", "dim"),
+                      ("Try: Who won the most recent F1 race?\n", "dim"),
                       ("Type exit to quit", "dim")),
         border_style="cyan", expand=False, padding=(1, 4)))
 
@@ -107,9 +107,9 @@ def main():
             continue
 
         try:
-            with console.status("[cyan]Converting...[/]", spinner="dots"):
+            with console.status("[cyan]Searching the web...[/]", spinner="dots"):
                 answer, history = ask_web_search(agent, history, question)
-            console.print(Panel(Markdown(clean_answer(answer)), title="[bold cyan]Currency Convertor Agent[/]",
+            console.print(Panel(Markdown(clean_answer(answer)), title="[bold cyan]Web Search Agent[/]",
                                 title_align="left", border_style="cyan", padding=(0, 1)))
 
         except Exception as e:

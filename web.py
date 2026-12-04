@@ -13,7 +13,7 @@ from main import ask_web_search, clean_answer, create_web_search_agent, friendly
 
 ROOT = Path(__file__).resolve().parent
 
-app = FastAPI(title="Currency Converter Agent")
+app = FastAPI(title="Web Search Agent")
 templates = Jinja2Templates(directory=ROOT / "templates")  # absolute path: works from any folder
 agent = create_web_search_agent()
 sessions: dict[str, dict] = {}   # browser tab id -> {"history": [...], "pending": meeting or None}

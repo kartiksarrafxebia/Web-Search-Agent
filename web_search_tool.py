@@ -1,16 +1,17 @@
 import os
 import json
+from pathlib import Path
 
 from dotenv import load_dotenv
 from tavily import TavilyClient
 from langchain_core.tools import tool
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env", encoding="utf-8-sig")  # works from any folder
 
 API_KEY = os.getenv("TAVILY_API_KEY")
 
 if not API_KEY:
-    raise ValueError("TAVILY_API_KEY is missing from .env")
+    raise ValueError("TAVILY_API_KEY is missing from .env (free key from app.tavily.com)")
 
 client = TavilyClient(api_key=API_KEY)
 

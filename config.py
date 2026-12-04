@@ -68,7 +68,7 @@ def get_llm(provider: str | None = None, model: str | None = None, temperature: 
     rpm = int(env("REQUESTS_PER_MINUTE", str(p.rpm)))
     limiter = InMemoryRateLimiter(requests_per_second=rpm / 60, check_every_n_seconds=0.2, max_bucket_size=3)
     base_url = env("BASE_URL") or p.base_url  # BASE_URL lets you point at any other OpenAI-compatible server
-    headers = {"X-Title": "Calculator"} if p.name == "openrouter" else None
+    headers = {"X-Title": "Web Search Agent"} if p.name == "openrouter" else None
     extra = {}
     # Reasoning models (gpt-oss) can spend the whole capped answer on thinking and return nothing.
     if "gpt-oss" in model_id or env("REASONING_EFFORT"):
